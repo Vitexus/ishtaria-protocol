@@ -1,3 +1,10 @@
+ishtaria-protocol (0.3.0) unstable; urgency=medium
+
+  * Datadisk schema: the visited dialogue condition, the sleeps movement
+    flag, trails and easter eggs.
+
+ -- Vítězslav Dvořák <cybervitexus@gmail.com>  Tue, 10 Nov 2026 12:38:13 +0100
+
 ishtaria-protocol (0.2.0) unstable; urgency=medium
 
   * Datadisk schema: loading_marker, NPC visible_if and lift_m,
