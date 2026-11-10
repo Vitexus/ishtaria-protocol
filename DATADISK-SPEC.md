@@ -19,6 +19,8 @@ quests/<id>.yaml       one stage machine each    -> $defs/quest
 lore/*.yaml            codex entries (list)      -> $defs/lore
 knowledge.yaml         knowledge cards (list)    -> $defs/knowledge
 achievements.yaml      achievements (list)       -> $defs/achievements
+trails/*.yaml          one path each             -> $defs/trail
+easter_eggs.yaml       rare character clips (list) -> $defs/easter_eggs
 music/*.yaml           tracks (list)             -> $defs/music
 i18n/<language>.yaml   every text key, per language the disk declares -> $defs/strings
 media/portraits/       PNG/JPEG (<= 1 MiB), named by an NPC's `portrait`
@@ -82,8 +84,18 @@ Content ids and the ruleset version are stable contracts: an incompatible change
   can name is reading a structure (`structure.achievement`, which requires `about`). Ids are permanent once
   released (characters keep what they earned) and use single underscores only: a Steam build names an
   achievement `<DISK>__<ID>` in capitals (`gilgamesh:foundation_reader` -> `GILGAMESH__FOUNDATION_READER`).
+* A wandering character may be `sleeps: true`: in the night (the sun below the horizon at its place, by the world's
+  solar clock, which the Day and Night spells turn) it walks to the door of one of the nearest houses of the disk's
+  `buildings` (chosen from its id; with none within 80 m it stays out) and is not listed while it stands there.
+* **Trails** (`trails/<name>.yaml`) are paths through two to twelve of the disk's places (`places`), routed over the
+  ground leg by leg (a leg is at most 3 km) and laid as stepping stones, or, with `model` (a `.glb` of a 4 m stretch),
+  as that model every 4 m; `start_clearance_m` and `end_clearance_m` keep the ends free. A patrol follows one by its
+  `id`. Every place must exist in the disk.
+* **Easter eggs** (`easter_eggs.yaml`) unlock a rare clip of a character (`npc`, `clip`) while a condition holds
+  (`if`). The conditions are the dialogue ones plus `night: true` (the sun is below the horizon) and
+  `knows_spell: <spell id>`. The server evaluates them; the interface never lists them.
 * **Dialogues** are trees: a node shows a `text_key` with `choices`, or is a `branch` (automatic routing,
-  last entry unconditional). Conditions (`flag`, `quest_stage`, `has_item`, `gold_at_least`, `all/any/not`)
+  last entry unconditional). Conditions (`flag`, `quest_stage`, `has_item`, `gold_at_least`, `visited`, `all/any/not`; `visited: <node>` is true once the player has reached that node of the same dialogue)
   and effects (gold, items, flags, quest stages, `once`) are structured data, never scripts. The server applies
   effects in one transaction. `status: draft` content is refused by release builds.
 * Only the NPC's lines (`text_key` of a node) are spoken; the player's choices are not.

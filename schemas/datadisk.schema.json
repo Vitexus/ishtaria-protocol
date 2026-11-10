@@ -408,6 +408,10 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1000000000
+        },
+        "visited": {
+          "description": "True once the player has reached this node (local id) of the same dialogue, in this or an earlier conversation. Only meaningful inside a dialogue's choices and branches.",
+          "$ref": "#/$defs/local_id"
         }
       },
       "additionalProperties": false
@@ -1064,6 +1068,11 @@
                 "default": 6,
                 "description": "How long it stands between walks (at each waypoint of a patrol)."
               },
+              "sleeps": {
+                "type": "boolean",
+                "default": false,
+                "description": "A wanderer that sleeps at home: while the sun is down at its place it walks to the door of a house of the settlement (one of the nearest few buildings of the disk, chosen from its id) and is not listed while it stands there; at dawn it comes out again. A character with no house within 80 m stays out all night. Needs kind wander."
+              },
               "follow": {
                 "$ref": "#/$defs/ref",
                 "description": "A patrol that follows the road of a trail of the disk (`id` in trails/*.yaml) to its end and back, instead of listing waypoints: the server takes them from the road once it is laid. Needs kind patrol and no waypoints."
@@ -1605,6 +1614,153 @@
       "additionalProperties": {
         "type": "string",
         "maxLength": 2000
+      }
+    },
+    "egg_condition": {
+      "description": "Condition of an easter egg: the dialogue conditions plus `night` and `knows_spell`. No scripting: exactly one key.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/egg_condition"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/egg_condition"
+          }
+        },
+        "not": {
+          "$ref": "#/$defs/egg_condition"
+        },
+        "flag": {
+          "$ref": "#/$defs/ref"
+        },
+        "quest_stage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quest",
+            "stage"
+          ],
+          "properties": {
+            "quest": {
+              "$ref": "#/$defs/ref"
+            },
+            "stage": {
+              "$ref": "#/$defs/local_id"
+            }
+          }
+        },
+        "has_item": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "item"
+          ],
+          "properties": {
+            "item": {
+              "$ref": "#/$defs/item_id"
+            },
+            "qty": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        "gold_at_least": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "night": {
+          "description": "True when the sun is below the horizon at the character.",
+          "type": "boolean"
+        },
+        "knows_spell": {
+          "description": "A spell id the player has learned (`night`, `day`, ...).",
+          "$ref": "#/$defs/local_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "trail": {
+      "description": "trails/<name>.yaml: a path of the disk, a list of its places the server routes over the ground leg by leg (a leg is at most 3 km) and lays as the stepping stones of the generated footpaths, or, with `model`, as a 4 m glTF stretch laid every 4 m. A patrol or walker follows it by `id` (`follow` of a movement).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "places"
+      ],
+      "properties": {
+        "id": {
+          "description": "The name movements refer to.",
+          "$ref": "#/$defs/local_id"
+        },
+        "places": {
+          "description": "Local ids of the places the path passes, in order.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/local_id"
+          }
+        },
+        "start_clearance_m": {
+          "description": "Metres around the first place left without stones (a village square, a quay).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "end_clearance_m": {
+          "description": "Metres around the last place left without stones.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "model": {
+          "description": "A `.glb` below media/models/ of a 4 m stretch of the trail, lying along its +Z on the ground (a worn cart track).",
+          "$ref": "#/$defs/media_path"
+        }
+      }
+    },
+    "easter_eggs": {
+      "description": "easter_eggs.yaml: rare clips of a character that the server unlocks when the condition holds (spoilers: never shown in the interface).",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "npc",
+          "clip"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+          },
+          "npc": {
+            "description": "Local id of the character.",
+            "$ref": "#/$defs/local_id"
+          },
+          "clip": {
+            "description": "Animation clip name on the character's model (`Twerk`, `Dance`, ...).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "if": {
+            "$ref": "#/$defs/egg_condition"
+          }
+        }
       }
     },
     "media_path": {

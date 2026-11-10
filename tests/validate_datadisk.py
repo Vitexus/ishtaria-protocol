@@ -112,6 +112,29 @@ def check_disk(disk_dir, allow_draft):
         for river in document if isinstance(document, list) else [document]:
             validate("river", path, river)
 
+    trails = {}
+    for path in sorted((disk_dir / "trails").glob("*.yaml")):
+        document = load(path)
+        if not validate("trail", path, document):
+            continue
+        if "id" in document:
+            if document["id"] in trails:
+                err(path, f"duplicate trail id {document['id']}")
+            trails[document["id"]] = document
+        trails[path] = document
+
+    eggs = []
+    eggs_path = disk_dir / "easter_eggs.yaml"
+    if eggs_path.is_file():
+        document = load(eggs_path)
+        if validate("easter_eggs", eggs_path, document):
+            eggs = document
+            seen = set()
+            for egg in eggs:
+                if egg["id"] in seen:
+                    err(eggs_path, f"duplicate easter egg {egg['id']}")
+                seen.add(egg["id"])
+
     knowledge = {}
     knowledge_path = disk_dir / "knowledge.yaml"
     if knowledge_path.is_file():
@@ -347,6 +370,15 @@ def check_disk(disk_dir, allow_draft):
             err(path, f"place {name} has no position of its own for the buildings to be measured from")
         for relative in sorted({item["model"] for item in document["items"]}):
             model(path, relative)
+    for path, trail in ((k, v) for k, v in trails.items() if not isinstance(k, str)):
+        for place in trail["places"]:
+            if place not in places:
+                err(path, f"trail passes unknown place {place}")
+        if "model" in trail:
+            model(path, trail["model"])
+    for egg in eggs:
+        if egg["npc"] not in npcs:
+            err(eggs_path, f"{egg['id']}: unknown character {egg['npc']}")
     for track in music.values():
         key(disk_dir / "music", track["title_key"])
         media(disk_dir / "music", track["file"], "music")
